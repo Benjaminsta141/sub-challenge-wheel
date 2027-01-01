@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SUB CHALLENGE WHEEL</title>
+<style>
+:root{--gold:#e4b84f;--bg:#090909;--panel:#171717;--muted:#aaa}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 0,#29200c,#090909 48%);color:#f7f3e8;font:15px/1.45 system-ui,Segoe UI,sans-serif}
+header{padding:22px 16px;text-align:center;border-bottom:1px solid #5b4519}
+h1{margin:0;color:var(--gold);letter-spacing:.12em;font-size:clamp(23px,4vw,38px)}header p{margin:5px 0 0;color:#c9bd9e}
+main{max-width:1120px;margin:auto;padding:20px;display:grid;grid-template-columns:minmax(280px,1.1fr) minmax(280px,.9fr);gap:20px}
+.panel{background:linear-gradient(145deg,#1b1b1b,#101010);border:1px solid #59451d;border-radius:18px;padding:18px;box-shadow:0 12px 35px #0008}
+.tabs{display:flex;gap:8px;justify-content:center;margin:0 0 14px}.tabs button,.btn{border:1px solid #806127;background:#211b0e;color:#f8e5ae;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer}.tabs button.active,.btn.primary{background:linear-gradient(135deg,#f3d37b,#a8781e);color:#171107;border-color:#f7d77e}.btn:disabled{opacity:.45;cursor:not-allowed}
+#wheelWrap{width:min(100%,520px);margin:auto;position:relative;aspect-ratio:1}canvas{width:100%;height:100%;display:block;filter:drop-shadow(0 10px 18px #000b)}
+.pointer{position:absolute;z-index:2;left:50%;top:-3px;transform:translateX(-50%);width:0;height:0;border-left:18px solid transparent;border-right:18px solid transparent;border-top:36px solid #fff1bd;filter:drop-shadow(0 2px 3px #000)}
+.center{text-align:center}.result{font-size:clamp(19px,3vw,27px);font-weight:900;color:var(--gold);min-height:42px;margin:12px 0}
+.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.muted{color:var(--muted);font-size:13px}.row{display:flex;gap:8px;align-items:center;margin:7px 0}.row input{flex:1;min-width:0}.field, input,select,textarea{background:#0d0d0d;border:1px solid #4a402b;color:#fff;border-radius:9px;padding:10px;font:inherit;width:100%}
+h2{font-size:18px;color:var(--gold);margin:0 0 12px}.admin{margin-top:14px}.list{max-height:300px;overflow:auto}.item{display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #292929}.item span{flex:1}.small{padding:6px 9px;font-size:12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#0d0d0d;border:1px solid #333;border-radius:10px;padding:10px}.stat b{display:block;color:var(--gold);font-size:20px}.notice{border-left:3px solid var(--gold);padding:9px 12px;background:#211b0e;color:#d9c99f;font-size:13px;margin-top:12px}
+@media(max-width:760px){main{grid-template-columns:1fr;padding:12px}.panel{padding:14px}}
+</style></head>
+<body>
+<header><h1>👑 SUB CHALLENGE WHEEL</h1><p>Deine Subs. Dein Risiko.</p></header>
+<main>
+<section class="panel">
+ <div class="tabs"><button id="scumTab" class="active" onclick="setGame('SCUM')">SCUM</button><button id="arenaTab" onclick="setGame('Arena Breakout')">ARENA BREAKOUT</button></div>
+ <div id="wheelWrap"><div class="pointer"></div><canvas id="wheel" width="700" height="700"></canvas></div>
+ <div class="center"><div class="result" id="result">Bereit für die nächste Challenge?</div><div class="actions"><button class="btn primary" id="spin" onclick="spin()">🎯 DEMO-DREHEN</button></div><p class="muted" id="spinInfo">Demo-Modus: Drehungen werden nicht durch Twitch freigeschaltet.</p></div>
+ <div class="notice">Öffentliche Vorschau: Zuschauer sehen das Rad. Die echte Sub-Prüfung benötigt anschließend Twitch-OAuth, EventSub und einen betriebenen Backend-Server.</div>
+</section>
+<section class="panel">
+ <h2>⚙️ STREAMER-ADMIN</h2>
+ <div class="grid">
+  <div class="stat"><span class="muted">Aktives Spiel</span><b id="activeGame">SCUM</b></div>
+  <div class="stat"><span class="muted">Challenges aktiv</span><b id="count">8</b></div>
+ </div>
+ <div class="admin"><label class="muted" for="newItem">Neue Challenge</label><div class="row"><input id="newItem" placeholder="z. B. Nur Pistole für 1 Runde"><button class="btn small" onclick="addItem()">＋ Hinzufügen</button></div></div>
+ <div class="list" id="items"></div>
+ <div class="admin"><h2>🎁 Sub → Drehungen</h2>
+  <div class="grid"><div><label class="muted">Gifted Subs</label><input id="subCount" type="number" min="1" value="5"></div><div><label class="muted">Drehungen</label><input id="spinCount" type="number" min="1" value="1"></div></div>
+  <button class="btn small" style="margin-top:8px" onclick="addTier()">＋ Stufe speichern</button><div id="tiers" class="muted" style="margin-top:8px"></div>
+ </div>
+ <div class="notice">Änderungen werden in diesem Browser lokal gespeichert. Für den Livebetrieb brauchen wir einen geschützten Admin-Login und die Twitch-Verbindung.</div>
+</section>
+</main>
+<script>
+const defaults={
+ "SCUM":["🚗 Auto schrotten","💀 Charakter töten","🔫 Beste Waffe wegwerfen","🏃 10 Minuten ohne Sprint","🎒 Inventar leeren","🎮 Chat bestimmt die nächste Aktion","💣 Eine Runde Hardcore","👑 Jackpot: Extreme Challenge"],
+ "Arena Breakout":["🔫 Nur Pistole im nächsten Raid","🎒 Einen Loot-Slot freilassen","🩹 Keine Heilung im nächsten Fight","💰 Wertvollen Loot riskieren","🎯 Nur eine Waffe mitnehmen","👥 Chat wählt das Loadout","🏃 Ohne Sprint zum Exit","👑 Jackpot: Extreme Raid-Challenge"]
+};
+let game='SCUM', data=JSON.parse(localStorage.getItem('subwheel-data')||'null')||{...defaults}, tiers=JSON.parse(localStorage.getItem('subwheel-tiers')||'null')||[{subs:5,spins:1},{subs:10,spins:2},{subs:20,spins:5},{subs:50,spins:15}],angle=0,busy=false;
+const canvas=document.getElementById('wheel'),ctx=canvas.getContext('2d');
+function save(){localStorage.setItem('subwheel-data',JSON.stringify(data));localStorage.setItem('subwheel-tiers',JSON.stringify(tiers))}
+function setGame(g){game=g;document.getElementById('scumTab').classList.toggle('active',g==='SCUM');document.getElementById('arenaTab').classList.toggle('active',g!=='SCUM');document.getElementById('activeGame').textContent=g;document.getElementById('result').textContent='Bereit für die nächste Challenge?';render()}
+function draw(){let a=data[game]||[],n=Math.max(a.length,1),r=330,cx=350,cy=350;ctx.clearRect(0,0,700,700);ctx.save();ctx.translate(cx,cy);ctx.rotate(angle);
+a.forEach((s,i)=>{let start=-Math.PI/2+i*2*Math.PI/n,end=start+2*Math.PI/n;ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,r,start,end);ctx.closePath();ctx.fillStyle=i%2?'#33250d':'#79571b';ctx.fill();ctx.strokeStyle='#e7c56e';ctx.lineWidth=5;ctx.stroke();ctx.save();ctx.rotate(start+(end-start)/2);ctx.textAlign='right';ctx.fillStyle='#fff4d2';ctx.font='bold 22px system-ui';let txt=s.length>27?s.slice(0,25)+'…':s;ctx.fillText(txt, r-24,8);ctx.restore()});
+ctx.beginPath();ctx.arc(0,0,65,0,Math.PI*2);ctx.fillStyle='#101010';ctx.fill();ctx.strokeStyle='#edc75e';ctx.lineWidth=8;ctx.stroke();ctx.fillStyle='#f0cb69';ctx.font='bold 28px system-ui';ctx.textAlign='center';ctx.fillText('SPIN',0,10);ctx.restore()}
+function render(){let a=data[game]||[];document.getElementById('count').textContent=a.length;document.getElementById('items').innerHTML='';a.forEach((v,i)=>{let d=document.createElement('div');d.className='item';let s=document.createElement('span');s.textContent=v;let edit=document.createElement('button');edit.className='btn small';edit.textContent='✎';edit.onclick=()=>{let x=prompt('Challenge bearbeiten:',v);if(x&&x.trim()){data[game][i]=x.trim();save();render()}};let del=document.createElement('button');del.className='btn small';del.textContent='✕';del.onclick=()=>{data[game].splice(i,1);save();render()};d.append(s,edit,del);document.getElementById('items').append(d)});document.getElementById('tiers').textContent=tiers.slice().sort((a,b)=>a.subs-b.subs).map(t=>`${t.subs} Subs = ${t.spins} Drehung(en)`).join(' · ');draw()}
+function addItem(){let x=document.getElementById('newItem').value.trim();if(!x)return;(data[game]||(data[game]=[])).push(x);document.getElementById('newItem').value='';save();render()}
+function addTier(){let s=+document.getElementById('subCount').value,n=+document.getElementById('spinCount').value;if(s>0&&n>0){tiers=tiers.filter(t=>t.subs!==s);tiers.push({subs:s,spins:n});save();render()}}
+function spin(){let a=data[game]||[];if(busy||!a.length)return;busy=true;document.getElementById('spin').disabled=true;let n=a.length,idx=Math.floor(Math.random()*n),slice=2*Math.PI/n;let target=(Math.PI*2*6)+(Math.PI*2-(idx+.5)*slice-Math.PI/2);let start=angle,finish=angle+target,st=performance.now(),dur=4800;function frame(now){let p=Math.min(1,(now-st)/dur),ease=1-Math.pow(1-p,4);angle=start+(finish-start)*ease;draw();if(p<1)requestAnimationFrame(frame);else{angle%=Math.PI*2;document.getElementById('result').textContent='🎉 '+a[idx];document.getElementById('spin').disabled=false;busy=false}}requestAnimationFrame(frame)}
+render();
+</script></body></html>

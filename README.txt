@@ -1,19 +1,16 @@
-# SUB CHALLENGE WHEEL
+SUB CHALLENGE WHEEL – SERVER-GRUNDGERUEST
 
-## Starten
-1. `index.html` in einem aktuellen Browser öffnen.
-2. Zwischen SCUM und Arena Breakout wechseln.
-3. Im Adminbereich Challenges hinzufügen, bearbeiten oder löschen.
-4. Sub-zu-Drehungen-Stufen bearbeiten.
-5. „DEMO-DREHEN“ ausprobieren.
+Dieser erste Backend-Schritt stellt einen kleinen Webserver bereit:
+- GET /       Statusantwort
+- GET /health Gesundheitspruefung
 
-## Wichtig: Noch kein Twitch-Livebetrieb
-Diese Version ist ein lokal nutzbarer Frontend-Prototyp. Sie prüft keine echten Gift-Subs und darf nicht als Zahlung-/Sub-Verifikation eingesetzt werden. Für den Livebetrieb fehlen:
-- Twitch Developer App (Client ID und OAuth Redirect URL)
-- OAuth-Login und sichere Token-Verwaltung auf einem Backend
-- EventSub-WebSocket oder Webhook für `channel.subscription.gift`
-- Serverseitige Zuordnung von Gift-Subs zu Zuschauern und Drehguthaben
-- Hosting mit HTTPS sowie getrennte Admin- und Zuschaueransichten
-- OBS-Browser-Quelle mit der gehosteten Zuschauer-URL
+Noch NICHT enthalten: Twitch-OAuth, Gift-Sub/EventSub, Drehguthaben oder Datenbank.
 
-Keine Twitch-Client-Secrets in `index.html` eintragen oder veröffentlichen.
+In GitHub spaeter den Inhalt dieses Pakets in einen Ordner "server" laden.
+Render-Einstellungen:
+- Root Directory: server
+- Build Command: npm install
+- Start Command: npm start
+
+Keine Client Secrets in GitHub-Dateien eintragen. Diese spaeter ausschliesslich
+unter Render > Environment als geheime Umgebungsvariablen hinterlegen.
